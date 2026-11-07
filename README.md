@@ -6,36 +6,43 @@ Tests noisefloor, tone detection (Goertzel SNR), mic RMS, and Opus→BLE audio s
 ## Quick Start
 
 ```bash
-# 1. One-time setup (~15 min — downloads NCS + BSP)
-mkdir omi-acoustic && cd omi-acoustic
-west init -m ssh://vps/home/claude/git/omi-acoustic-firmware.git
-west update
-cd app
+# 1. Install NCS v2.9.0 (one-time)
+# Follow: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/installation.html
+# Default location: ~/ncs/v2.9.0
 
-# 2. Build
+# 2. Place BSP alongside this directory
+#    (already done if you extracted the source archive)
+ls ../omi-cv1-bsp/boards/omi   # should exist
+
+# 3. Build
 make build
 
-# 3. Flash (connect J-Link to Omi board)
+# 4. Flash (connect J-Link to Omi board)
 make flash
 
-# 4. Run tests
+# 5. Run tests
 make test
 
 # Or do it all at once:
 make all
 ```
 
+If NCS is installed elsewhere:
+```bash
+make build NCS_DIR=/path/to/ncs/v2.9.0
+```
+
 ## Prerequisites
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| west | any | `pip3 install west` |
-| cmake, ninja, dtc | any | Use your OS package manager |
-| python3 | 3.10+ | Required by NCS build system |
+| **nRF Connect SDK** | **v2.9.0** | [Install guide](https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/installation.html) |
 | **Zephyr SDK** | **0.16.8** | [Download](https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.16.8) → extract → run `setup.sh` |
+| west, cmake, ninja, dtc | any | Installed with NCS |
+| python3 | 3.10+ | Required by NCS build system |
 | **nRF Command Line Tools** | any | [Download](https://www.nordicsemi.com/Products/Development-tools/nrf-command-line-tools/download) (includes nrfjprog) |
 | **J-Link** | **>= 8.80** | [Download](https://www.segger.com/downloads/jlink/) |
-| Serial terminal | any | picocom (Linux/macOS), PuTTY (Windows), or any tool — set `UART_TERM=<name>` |
+| Serial terminal | any | picocom (Linux/macOS), PuTTY (Windows) — set `UART_TERM=<name>` |
 
 Run `make doctor` to verify your environment.
 
@@ -105,9 +112,6 @@ omi-acoustic-firmware/      ← this repo (west manifest + app source)
     └── acoustic_test.c     # noisefloor, tone, RMS, Opus capture
 ```
 
-After `west init + west update`, the workspace looks like:
-
-```
 omi-acoustic/               ← workspace root
 ├── .west/                  # west metadata
 ├── app/                    ← this repo (you work here)
@@ -117,4 +121,14 @@ omi-acoustic/               ← workspace root
 ├── zephyr/                 # Zephyr RTOS (auto-fetched)
 ├── bootloader/             # MCUboot (auto-fetched)
 └── ...                     # other NCS modules
+```
+
+## Submitting Changes
+
+```bash
+# Make your changes, commit with git
+git add -A && git commit -m "fix: describe your change"
+
+# Submit patches via the CLI
+omi-acoustic patch
 ```
